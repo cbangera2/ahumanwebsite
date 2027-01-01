@@ -1,20 +1,9 @@
 "use client";
 import { motion } from "framer-motion";
-import { useState, useEffect } from "react";
 import { timeline, type TimelineItem } from "@/lib/content";
 
 
 export default function Timeline({ items = timeline, id = "timeline" }: { items?: TimelineItem[]; id?: string }) {
-  const [activeIdx, setActiveIdx] = useState(0);
-  useEffect(() => {
-    if (!items.length) return;
-    const SCAN_DURATION_MS = 3000;
-    const timer = setInterval(() => {
-      setActiveIdx((i: number) => (i + 1) % items.length);
-    }, SCAN_DURATION_MS);
-    return () => clearInterval(timer);
-  }, [items.length]);
-
   return (
     <section id={id} className="relative mx-auto max-w-3xl px-6 py-24">
       {/* HUD grid backdrop */}
@@ -46,16 +35,16 @@ export default function Timeline({ items = timeline, id = "timeline" }: { items?
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
             transition={{ duration: 0.5, delay: idx * 0.05 }}
-            className="relative pl-8 pb-10"
+            className="group relative pl-8 pb-10"
           >
             {/* Node */}
             <span
-              className="absolute -left-[7px] top-6 h-3.5 w-3.5 rounded-full bg-sky-400/90 shadow-[0_0_12px_rgba(56,189,248,0.6)] ring-4 ring-sky-400/20"
+              className="absolute -left-[7px] top-6 h-3.5 w-3.5 rounded-full bg-sky-400/90 shadow-[0_0_12px_rgba(56,189,248,0.6)] ring-4 ring-sky-400/20 transition-[box-shadow,scale] duration-300 group-hover:scale-110 group-hover:ring-8 group-hover:ring-sky-400/15"
               aria-hidden
             />
 
             {/* Card */}
-            <div className={`relative rounded-xl border border-slate-800/70 bg-slate-900/30 backdrop-blur p-4 md:p-5 transition-shadow duration-300 ${activeIdx === idx ? "moving-border shadow-sky-400/30 shadow-2xl" : ""}`}>
+            <div className="lit relative rounded-xl border border-slate-800/70 bg-slate-900/30 backdrop-blur p-4 md:p-5">
               <span className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-sky-400/30 to-transparent" />
               <h3 className="text-white text-lg md:text-xl font-medium">{item.title}</h3>
               {item.subtitle && (

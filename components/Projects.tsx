@@ -62,12 +62,11 @@ export default function Projects({ id = "projects", projects = defaultProjects }
         {projects.map((p, idx) => (
           <motion.div
             key={`${p.title}-${idx}`}
-            className="group relative rounded-xl border border-slate-800/70 bg-slate-900/30 backdrop-blur px-4 py-5 flex flex-col"
+            className="lit group relative rounded-xl border border-slate-800/70 bg-slate-900/30 backdrop-blur px-4 py-5 flex flex-col"
             initial={{ opacity: 0, y: 12 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
             transition={{ duration: 0.35, delay: idx * 0.03 }}
-            whileHover={{ y: -6 }}
           >
 
 

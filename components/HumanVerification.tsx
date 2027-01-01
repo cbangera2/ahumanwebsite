@@ -1,6 +1,6 @@
 "use client";
 import { motion } from "framer-motion";
-import { useEffect, useMemo, useRef, useState, type ReactElement } from "react";
+import { useEffect, useRef, useState, type ReactElement } from "react";
 
 // Tiny seeded PRNG for deterministic decorative QR
 function xorshift32(seed: number) {
@@ -189,83 +189,11 @@ export default function HumanVerification() {
     const rect = el.getBoundingClientRect();
     const px = (e.clientX - rect.left) / rect.width; // 0..1
     const py = (e.clientY - rect.top) / rect.height; // 0..1
-    const ry = (px - 0.5) * 10; // rotateY
-    const rx = (0.5 - py) * 10; // rotateX
+    const ry = (px - 0.5) * 6; // rotateY
+    const rx = (0.5 - py) * 6; // rotateX
     setTilt({ rx, ry, gx: px * 100, gy: py * 100 });
   };
   const onLeave = () => setTilt({ rx: 0, ry: 0, gx: 50, gy: 50 });
-
-  // sequential highlight across hobbies: traverse the grid perimeter as a whole
-  const [cols, setCols] = useState(1);
-  useEffect(() => {
-    const computeCols = () => {
-      const w = window.innerWidth;
-      // Tailwind default breakpoints: sm >= 640px, lg >= 1024px
-      if (w >= 1024) return 3;
-      if (w >= 640) return 2;
-      return 1;
-    };
-    const apply = () => setCols(computeCols());
-    apply();
-    window.addEventListener("resize", apply);
-    return () => window.removeEventListener("resize", apply);
-  }, []);
-
-  const perimeterOrder = useMemo(() => {
-    const n = items.length;
-    const c = Math.max(1, cols);
-    const r = Math.max(1, Math.ceil(n / c));
-    // build grid with -1 as empty
-    const grid: number[][] = Array.from({ length: r }, () => Array(c).fill(-1));
-    for (let i = 0; i < n; i++) {
-      const rr = Math.floor(i / c);
-      const cc = i % c;
-      grid[rr][cc] = i;
-    }
-    const order: number[] = [];
-    // top row: left -> right
-    for (let cc = 0; cc < c; cc++) {
-      const v = grid[0][cc];
-      if (v !== -1) order.push(v);
-    }
-    // right col: top+1 -> bottom
-    for (let rr = 1; rr < r; rr++) {
-      const v = grid[rr][c - 1];
-      if (v !== -1) order.push(v);
-    }
-    // bottom row: right-1 -> left (only if more than 1 row)
-    if (r > 1) {
-      for (let cc = c - 2; cc >= 0; cc--) {
-        const v = grid[r - 1][cc];
-        if (v !== -1) order.push(v);
-      }
-    }
-    // left col: bottom-1 -> top+1 (only if more than 1 col)
-    if (c > 1) {
-      for (let rr = r - 2; rr >= 1; rr--) {
-        const v = grid[rr][0];
-        if (v !== -1) order.push(v);
-      }
-    }
-    // if for some reason order is empty (shouldn't), fallback to sequential
-    return order.length ? order : Array.from({ length: n }, (_, i) => i);
-  }, [cols]);
-
-  const [orderPos, setOrderPos] = useState(0);
-  useEffect(() => {
-    // reset position when layout changes
-    setOrderPos(0);
-  }, [cols]);
-  useEffect(() => {
-    if (perimeterOrder.length === 0) return;
-    const SCAN_DURATION_MS = 3000; // match .moving-border rotateScan duration
-    const id = setInterval(() => {
-      setOrderPos((p) => (p + 1) % perimeterOrder.length);
-    }, SCAN_DURATION_MS);
-    return () => clearInterval(id);
-  }, [perimeterOrder]);
-  const activeIdx = perimeterOrder[orderPos] ?? 0;
-  // (Optional quarter-mode helpers can be reintroduced when enabled)
 
   return (
     <section id="human" className="relative mx-auto max-w-6xl px-6 py-20">
@@ -286,7 +214,7 @@ export default function HumanVerification() {
           style={{
             transform: `perspective(1200px) rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,
           }}
-          className="group relative mx-auto w-full sm:w-[560px] rounded-2xl border border-slate-800/70 bg-slate-900/50 backdrop-blur-md shadow-2xl overflow-hidden moving-border"
+          className="group relative mx-auto w-full sm:w-[560px] rounded-2xl border border-slate-800/70 bg-slate-900/50 backdrop-blur-md shadow-2xl overflow-hidden lit transition-transform duration-200 ease-out motion-reduce:!transform-none"
         >
           {/* glare layer */}
           <div
@@ -385,16 +313,16 @@ export default function HumanVerification() {
             viewport: { once: true, amount: 0.2 },
             transition: { duration: 0.35, delay: i * 0.05 },
           };
-          const cardClass = `group relative block rounded-xl border border-slate-800/70 bg-slate-900/30 backdrop-blur p-4 ring-1 ring-sky-400/20 ${activeIdx === i ? "moving-border" : ""}`;
+          const cardClass = "lit group relative block rounded-xl border border-slate-800/70 bg-slate-900/30 backdrop-blur p-4";
           const body = (
             <div className="flex items-start gap-3 text-slate-200">
               <div className="mt-0.5 shrink-0 text-sky-300/90"><Icon name={it.icon} /></div>
               <div className="min-w-0">
                 <div className="text-white font-medium">{it.title}</div>
                 {it.subtitle && (
-                  <div className={`text-sm ${it.href ? "text-sky-300 underline-offset-4 group-hover:underline" : "text-slate-400"}`}>
+                  <div className={`text-sm ${it.href ? "text-sky-300 " : "text-slate-400"}`}>
                     {it.subtitle}
-                    {it.href && <span aria-hidden> →</span>}
+                    {it.href && <span aria-hidden className="ml-1 inline-block transition-transform duration-300 group-hover:translate-x-1">→</span>}
                   </div>
                 )}
               </div>
@@ -411,7 +339,7 @@ export default function HumanVerification() {
               key={it.title}
               href={it.href}
               {...motionProps}
-              className={`${cardClass} cursor-pointer transition-colors hover:bg-slate-800/50 hover:ring-sky-300/60 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sky-300`}
+              className={`${cardClass} cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sky-300`}
             >
               {body}
             </motion.a>

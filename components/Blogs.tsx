@@ -25,7 +25,7 @@ export default function Blogs({ id = "blogs" }: { id?: string }) {
 				whileInView={{ opacity: 1, y: 0 }}
 				viewport={{ once: true, amount: 0.25 }}
 				transition={{ duration: 0.4 }}
-				className="relative max-w-2xl rounded-xl border border-slate-800/70 bg-slate-900/40 backdrop-blur p-5 overflow-hidden"
+				className="lit relative max-w-2xl rounded-xl border border-slate-800/70 bg-slate-900/40 backdrop-blur p-5 overflow-hidden"
 			>
 				{/* corner brackets */}
 				<div className="pointer-events-none absolute inset-0">

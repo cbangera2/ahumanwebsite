@@ -672,7 +672,7 @@ export default function MockTerminal() {
           <div className="pointer-events-none absolute -inset-3 rounded-2xl bg-sky-400/15 blur-2xl -z-10" />
         )}
 
-        <div className={`rounded-xl border border-slate-800/70 bg-slate-900/60 backdrop-blur shadow-2xl overflow-hidden ${!minimized ? "moving-border" : ""}`}>
+        <div className={`rounded-xl border border-slate-800/70 bg-slate-900/60 backdrop-blur shadow-2xl overflow-hidden lit relative`}>
         {/* title bar */}
         <div
           className="flex items-center justify-between border-b border-slate-800/70 bg-slate-950/60 px-3 py-2 select-none"

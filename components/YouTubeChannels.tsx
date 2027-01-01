@@ -370,7 +370,7 @@ export default function YouTubeChannels({ id = "hobbies" }: { id?: string }) {
           animate={{ opacity: 1, scale: 1, y: 0 }}
           transition={{ duration: 0.25 }}
         >
-          <div className="relative rounded-2xl bg-slate-900/50 backdrop-blur ring-1 ring-sky-400/25 moving-border p-4 md:p-5">
+          <div className="relative rounded-2xl bg-slate-900/50 backdrop-blur ring-1 ring-sky-400/25 lit p-4 md:p-5">
             <div className="flex items-start gap-3">
               <div className="h-12 w-12 rounded-full ring-2 ring-sky-300/40 overflow-hidden bg-slate-800">
                 {/* eslint-disable-next-line @next/next/no-img-element */}

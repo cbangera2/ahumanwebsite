@@ -1,6 +1,5 @@
 "use client";
 import { motion } from "framer-motion";
-import { useEffect, useState } from "react";
 
 export type Book = {
   title: string;
@@ -44,23 +43,13 @@ const defaultBooks: Book[] = [
 ];
 
 export default function Library({ id = "library", books = defaultBooks }: { id?: string; books?: Book[] }) {
-  // One-at-a-time moving scan along the row
-  const [activeIdx, setActiveIdx] = useState(0);
-  useEffect(() => {
-    if (!books.length) return;
-    const SCAN_DURATION_MS = 3000; // match CSS .moving-border rotation duration
-    const idTimer = setInterval(() => {
-      setActiveIdx((i) => (i + 1) % books.length);
-    }, SCAN_DURATION_MS);
-    return () => clearInterval(idTimer);
-  }, [books.length]);
   return (
   <section id={id} className="relative mx-auto max-w-6xl px-6 py-20">
       <h2 className="text-2xl md:text-3xl font-semibold mb-6 text-white tracking-tight">My Book Recommendations</h2>
 
       <div className="relative">
         <div
-          className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-x-4 gap-y-8 md:gap-x-5"
+          className="shelf grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-x-4 gap-y-8 md:gap-x-5"
           aria-label="Bookshelf"
         >
           {books.map((b, i) => {
@@ -86,7 +75,6 @@ export default function Library({ id = "library", books = defaultBooks }: { id?:
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, amount: 0.2 }}
                   transition={{ duration: 0.3, delay: i * 0.03 }}
-                  whileHover={{ y: -6 }}
                 >
                   {/* Hover state controller for inner 3D elements */}
                   <motion.div initial="rest" whileHover="hover" className="relative aspect-[2/3]" style={{ transformStyle: "preserve-3d" }}>
@@ -102,8 +90,9 @@ export default function Library({ id = "library", books = defaultBooks }: { id?:
                         key={`page-${pIdx}`}
                         variants={{
                           rest: { rotateY: 0, z: 1 + pIdx * 1.2 },
-                          hover: { rotateY: -8 - pIdx * 3.5, z: 2 + pIdx * 1.2 },
+                          hover: { rotateY: -5 - pIdx * 3, z: 2 + pIdx * 1.2 },
                         }}
+                        transition={{ type: "spring", stiffness: 170, damping: 22 }}
                         className="pointer-events-none absolute inset-0 rounded-[10px] ring-1 ring-sky-200/10"
                         style={{
                           transformOrigin: "left center",
@@ -118,12 +107,10 @@ export default function Library({ id = "library", books = defaultBooks }: { id?:
                       </motion.div>
                     ))}
 
-                    {/* Rotating scan border overlay */}
-                    <div className={`absolute inset-0 rounded-lg ${activeIdx === i ? "moving-border" : ""}`} />
-
                     {/* Front cover that opens on hover */}
                     <motion.div
-                      variants={{ rest: { rotateY: 0, z: 0 }, hover: { rotateY: -30, z: 10 } }}
+                      variants={{ rest: { rotateY: 0, z: 0 }, hover: { rotateY: -24, z: 10 } }}
+                      transition={{ type: "spring", stiffness: 170, damping: 22 }}
                       className="absolute inset-0 overflow-hidden rounded-lg ring-1 ring-sky-400/25 bg-slate-900/20 backdrop-blur-sm"
                       style={{ backgroundImage: b.cover ? undefined : cover, transformOrigin: "left center", transformStyle: "preserve-3d" }}
                     >
@@ -142,10 +129,6 @@ export default function Library({ id = "library", books = defaultBooks }: { id?:
                       <div className="absolute inset-y-0 left-0 w-2.5" style={{ background: spine }} />
                       {/* Grid overlay (only when no cover image) */}
                       {!b.cover && <div className="pointer-events-none absolute inset-0 opacity-25" style={{ backgroundImage: grid, backgroundSize: "16px 16px" }} />}
-                      {/* Sheen sweep on hover */}
-                      <div className="pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100">
-                        <div className="absolute -left-[150%] top-0 bottom-0 w-[40%] rotate-12 bg-gradient-to-r from-transparent via-white/12 to-transparent animate-sheen-x" />
-                      </div>
                       {/* Corner brackets */}
                       <div className="pointer-events-none absolute inset-0">
                         <div className="absolute left-1 top-1 h-3 w-3 border-l border-t border-sky-300/50" />
@@ -168,7 +151,7 @@ export default function Library({ id = "library", books = defaultBooks }: { id?:
                     </motion.div>
                   </motion.div>
                   {/* Shelf edge */}
-                  <div className="mt-2 h-1 rounded bg-gradient-to-r from-sky-500/30 via-sky-400/20 to-sky-500/30" />
+                  <div className="mt-2 h-1 rounded bg-gradient-to-r from-sky-500/30 via-sky-400/20 to-sky-500/30 opacity-60 transition-opacity duration-300 group-hover:opacity-100" />
                   <div className="mt-3 break-words text-sm font-semibold leading-snug text-slate-50">{b.title}</div>
                   {b.author && <div className="mt-1 break-words text-xs text-sky-200/90">{b.author}</div>}
                 </motion.div>

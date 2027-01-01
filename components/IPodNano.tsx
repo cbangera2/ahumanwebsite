@@ -180,7 +180,7 @@ export default function IPodNano({ id = "music", tracks = defaultTracks }: { id?
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.3 }}
           transition={{ duration: 0.4 }}
-          className="relative mx-auto rounded-[2rem] bg-slate-900/50 ring-1 ring-sky-400/25 shadow-xl backdrop-blur overflow-hidden moving-border"
+          className="relative mx-auto rounded-[2rem] bg-slate-900/50 ring-1 ring-sky-400/25 shadow-xl backdrop-blur overflow-hidden lit"
           style={{ width: IPOD_WIDTH }}
         >
           {/* Screen with embedded Spotify */}

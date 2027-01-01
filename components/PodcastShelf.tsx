@@ -31,9 +31,8 @@ export default function PodcastShelf({ id = "podcasts", podcasts = defaultPodcas
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.2 }}
               transition={{ duration: 0.3, delay: i * 0.04 }}
-              whileHover={{ y: -6 }}
             >
-              <div className="relative h-28 md:h-32 rounded-xl bg-slate-900/30 backdrop-blur ring-1 ring-sky-400/25 shadow-lg overflow-hidden"> 
+              <div className="lit podcast group relative h-28 md:h-32 rounded-xl border border-slate-800/70 bg-slate-900/30 backdrop-blur overflow-hidden"> 
                 {p.href && (
                   <a
                     href={p.href}
@@ -72,7 +71,7 @@ export default function PodcastShelf({ id = "podcasts", podcasts = defaultPodcas
                 </div>
 
                 {/* Play button */}
-                <div className="absolute right-3 bottom-3 h-8 w-8 rounded-full bg-sky-400/20 ring-1 ring-sky-300/40 grid place-items-center text-sky-200">
+                <div className="absolute right-3 bottom-3 h-8 w-8 rounded-full bg-sky-400/20 ring-1 ring-sky-300/40 grid place-items-center text-sky-200 transition-colors duration-300 group-hover:bg-sky-400 group-hover:text-slate-950">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
                     <path d="M8 5v14l11-7z" />
                   </svg>

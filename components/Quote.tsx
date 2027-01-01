@@ -26,7 +26,7 @@ export default function Quote({
 				whileInView={{ opacity: 1, y: 0 }}
 				viewport={{ once: true, amount: 0.3 }}
 				transition={{ duration: 0.6, ease: "easeOut" }}
-				className="quote-section mx-auto max-w-3xl rounded-2xl border border-slate-800/70 bg-slate-900/30 p-8 md:p-12 shadow-[0_10px_40px_-18px_rgba(2,132,199,0.22)] backdrop-blur transition-all duration-300 hover:scale-[1.03] hover:shadow-sky-400/30 hover:shadow-2xl"
+				className="quote-section mx-auto max-w-3xl rounded-2xl border border-slate-800/70 bg-slate-900/30 p-8 md:p-12 shadow-[0_10px_40px_-18px_rgba(2,132,199,0.22)] backdrop-blur lit relative"
 			>
 				{/* Decorative opening quote */}
 				<div className="mb-4 flex justify-center" aria-hidden>
