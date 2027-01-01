@@ -11,7 +11,7 @@ const CHATS: ChatSpec[] = [
     messages: [
       "Hi there.",
       "I'm Chirag Bangera.",
-      "I'm an engineer working on simulations.",
+      "I build simulations for autonomous systems.",
     ],
   },
   {
@@ -39,9 +39,21 @@ export default function ChatWidget() {
   const fullText = useMemo(() => CHATS[activeChat].messages.join("\n"), [activeChat]);
 
   useEffect(() => {
-    // Auto-open shortly after mount
+    // Auto-open shortly after mount, except on phones where it covers the page
+    if (window.matchMedia("(max-width: 767px)").matches) return;
     const t = setTimeout(() => setOpen(true), 500);
-    return () => clearTimeout(t);
+    // It introduces the hero, so put it away once the visitor moves on.
+    const onScroll = () => {
+      if (window.scrollY < window.innerHeight * 0.6) return;
+      clearTimeout(t);
+      setOpen(false);
+      window.removeEventListener("scroll", onScroll);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      clearTimeout(t);
+      window.removeEventListener("scroll", onScroll);
+    };
   }, []);
 
   useEffect(() => {

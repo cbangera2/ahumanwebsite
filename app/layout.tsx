@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import ChatWidget from "@/components/ChatWidget";
@@ -13,10 +13,19 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const title = "Chirag Bangera";
+const description = "I build simulations for autonomous systems, and apps on the side.";
+
 export const metadata: Metadata = {
-  title: "Personal Website",
-  description: "Portfolio and projects of Chirag",
+  metadataBase: new URL("https://cbangera.com"),
+  title,
+  description,
+  alternates: { canonical: "/" },
+  openGraph: { title, description, url: "/", siteName: title, type: "website", images: [{ url: "/og.png", width: 1200, height: 630 }] },
+  twitter: { card: "summary_large_image" },
 };
+
+export const viewport: Viewport = { themeColor: "#020617" };
 
 export default function RootLayout({
   children,
@@ -25,10 +34,6 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <head>
-        <link rel="icon" href="/file.svg" type="image/svg+xml" />
-        <title>Personal Website</title>
-      </head>
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >

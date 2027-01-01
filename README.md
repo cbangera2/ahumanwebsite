@@ -1,7 +1,7 @@
 
 # Human — Personal Website
 
-Welcome to my personal website: https://cbangera2.github.io/ahumanwebsite/.
+Welcome to my personal website: https://cbangera.com/.
 
 <img width="1510" height="853" alt="image" src="https://github.com/user-attachments/assets/79751226-2529-4381-8092-f18df56a18e5" />
 <img width="1511" height="854" alt="image" src="https://github.com/user-attachments/assets/0ac9544e-6a78-4d7d-8e94-2d5510d8db8f" />

@@ -16,9 +16,6 @@ export default function Quote({
 }: QuoteProps) {
 	return (
 		<section id={id} className={`relative px-6 py-24 md:py-32 bg-[#020617] ${className}`}>
-			{/* Smooth color bridge from hero into quote */}
-			<div className="pointer-events-none absolute inset-x-0 -top-8 h-24 bg-gradient-to-b from-[#020617] via-[#081022]/70 to-transparent" />
-
 			{/* Subtle background glow */}
 			<div className="pointer-events-none absolute left-1/2 top-1/2 -z-10 h-72 w-72 -translate-x-1/2 -translate-y-1/2 rounded-full bg-sky-400/10 blur-3xl" />
 			{/* Gentle fade into the next section */}

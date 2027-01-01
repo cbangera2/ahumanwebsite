@@ -161,14 +161,16 @@ export default function YouTubeChannels({ id = "hobbies" }: { id?: string }) {
 
   // radius measurement for responsiveness
   const stageRef = useRef<HTMLDivElement>(null);
-  const [radius, setRadius] = useState(220);
+  const ringRef = useRef<HTMLDivElement>(null);
+  const [radius, setRadius] = useState(260);
   useEffect(() => {
     const update = () => {
-      const el = stageRef.current;
+      const el = ringRef.current;
       if (!el) return;
       const w = el.clientWidth;
       const h = el.clientHeight;
-      const r = Math.max(130, Math.min(Math.floor(Math.min(w, h) / 2) - 52, 280));
+      // 28px leaves room for the outer ring and its top indicator
+      const r = Math.max(100, Math.min(Math.floor(Math.min(w, h) / 2) - 28, 260));
       setRadius(r);
     };
     update();
@@ -287,7 +289,7 @@ export default function YouTubeChannels({ id = "hobbies" }: { id?: string }) {
       {/* Dial stage */}
       <div
         ref={stageRef}
-        className="relative h-[30rem] md:h-[34rem] rounded-2xl"
+        className="relative rounded-2xl"
         tabIndex={0}
         role="region"
         aria-roledescription="Rotary dial of YouTube channels"
@@ -298,6 +300,7 @@ export default function YouTubeChannels({ id = "hobbies" }: { id?: string }) {
         onPointerDown={onPointerDown}
         onPointerUp={onPointerUp}
       >
+        <div ref={ringRef} className="relative isolate h-[22rem] md:h-[36rem]">
         {/* Outer ring glow and ticks */}
         <div
           className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full"
@@ -330,8 +333,8 @@ export default function YouTubeChannels({ id = "hobbies" }: { id?: string }) {
             <motion.button
               key={`${c.name}-${i}`}
               onClick={() => setActive(i)}
-              className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full ring-1 ring-sky-400/30 overflow-hidden bg-slate-900/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/60"
-              style={{ width: 56, height: 56, zIndex: p.z }}
+              className="absolute left-1/2 top-1/2 h-10 w-10 md:h-14 md:w-14 -translate-x-1/2 -translate-y-1/2 rounded-full ring-1 ring-sky-400/30 overflow-hidden bg-slate-900/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/60"
+              style={{ zIndex: p.z }}
               initial={false}
               animate={{ x: p.x, y: p.y, scale: p.scale, opacity: p.opacity }}
               transition={{ type: "spring", stiffness: 260, damping: 28, mass: 0.6 }}
@@ -344,6 +347,7 @@ export default function YouTubeChannels({ id = "hobbies" }: { id?: string }) {
                 className="h-full w-full object-cover"
                 referrerPolicy="no-referrer"
                 loading="lazy"
+                decoding="async"
               />
               {/* small label when near top */}
               {i === active && (
@@ -355,10 +359,12 @@ export default function YouTubeChannels({ id = "hobbies" }: { id?: string }) {
           );
         })}
 
-        {/* Center detail card */}
+        </div>
+
+        {/* Detail card: below the ring on phones, centered inside it from md up */}
+        <div className="mt-4 min-h-[10.5rem] md:pointer-events-none md:absolute md:inset-x-0 md:top-0 md:mt-0 md:flex md:h-[36rem] md:items-center md:justify-center">
         <motion.div
-          className="absolute left-1/2 top-1/2 w-[20rem] md:w-[26rem] -translate-x-1/2 -translate-y-1/2"
-          style={{ zIndex: 999 }}
+          className="pointer-events-auto mx-auto w-full max-w-[22rem] md:mx-0"
           key={active}
           initial={{ opacity: 0, scale: 0.98, y: 8 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -398,12 +404,13 @@ export default function YouTubeChannels({ id = "hobbies" }: { id?: string }) {
             )}
           </div>
         </motion.div>
+        </div>
 
-        {/* Controls */}
-        <div className="absolute inset-x-0 bottom-3 flex items-center justify-center gap-3">
+        {/* Controls: inside the ring on phones, below it from md up */}
+        <div className="pointer-events-none absolute inset-x-0 top-0 flex h-[22rem] items-center justify-center gap-3 md:static md:mt-4 md:h-auto">
           <button
             onClick={prev}
-            className="h-8 w-8 rounded-full bg-slate-800/60 ring-1 ring-sky-400/30 text-sky-200 hover:bg-slate-800/80"
+            className="pointer-events-auto h-8 w-8 rounded-full bg-slate-800/60 ring-1 ring-sky-400/30 text-sky-200 hover:bg-slate-800/80"
             aria-label="Previous channel"
           >
             ‹
@@ -413,7 +420,7 @@ export default function YouTubeChannels({ id = "hobbies" }: { id?: string }) {
           </div>
           <button
             onClick={next}
-            className="h-8 w-8 rounded-full bg-slate-800/60 ring-1 ring-sky-400/30 text-sky-200 hover:bg-slate-800/80"
+            className="pointer-events-auto h-8 w-8 rounded-full bg-slate-800/60 ring-1 ring-sky-400/30 text-sky-200 hover:bg-slate-800/80"
             aria-label="Next channel"
           >
             ›

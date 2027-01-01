@@ -49,7 +49,8 @@ export default function PodcastShelf({ id = "podcasts", podcasts = defaultPodcas
                 {/* Disc */}
                 <div className="absolute left-3 top-1/2 -translate-y-1/2 h-20 w-20 md:h-24 md:w-24 rounded-full bg-gradient-to-br from-sky-400/50 to-sky-600/30 ring-2 ring-sky-300/30 shadow-[0_0_30px_-8px_rgba(56,189,248,0.6)] animate-spin-slow overflow-hidden">
                   {p.cover && (
-                    <img src={p.cover} alt="" className="h-full w-full object-cover" />
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={p.cover} alt={`${p.title} podcast cover art`} loading="lazy" decoding="async" className="h-full w-full object-cover" />
                   )}
                 </div>
 

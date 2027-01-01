@@ -301,14 +301,14 @@ export default function HumanVerification() {
           <div className="absolute -right-10 -top-10 h-40 w-56 rotate-12 rounded-xl holo-ribbon" />
 
           {/* microtext band (passport vibe) */}
-          <div className="pointer-events-none absolute inset-x-0 top-0 text-[8px] tracking-[0.35em] text-slate-300/25 text-center uppercase select-none">
+          <div aria-hidden className="pointer-events-none absolute inset-x-0 top-2 flex justify-center overflow-hidden whitespace-nowrap text-[8px] leading-none tracking-[0.35em] text-slate-300/25 uppercase select-none">
             UNITED STATES OF AMERICA • UNITED STATES OF AMERICA • UNITED STATES OF AMERICA • UNITED STATES OF AMERICA
           </div>
 
-          <div className="relative p-5 md:p-6">
-            <div className="flex items-start gap-5">
+          <div className="relative px-5 pb-5 pt-8 md:px-6 md:pb-6">
+            <div className="flex items-start gap-3 sm:gap-5">
               {/* avatar: SVG headshot */}
-              <div className="relative flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-sky-500/20 via-sky-400/10 to-emerald-400/20 text-white ring-1 ring-sky-400/30">
+              <div className="relative flex h-14 w-14 sm:h-16 sm:w-16 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-sky-500/20 via-sky-400/10 to-emerald-400/20 text-white ring-1 ring-sky-400/30">
                 <svg viewBox="0 0 64 64" className="h-12 w-12" aria-hidden>
                   <circle cx="32" cy="22" r="10" fill="currentColor" />
                   <path d="M12 54c0-11 10-18 20-18s20 7 20 18v2H12v-2Z" fill="currentColor" />
@@ -327,9 +327,12 @@ export default function HumanVerification() {
                   </span>
                 </div>
                 <p className="text-slate-400 text-sm mt-1">Species: Homo sapiens • Citizen: United States • Locale: Earth (UTC±)</p>
-                <div className="mt-2 grid grid-cols-2 gap-2 text-xs text-slate-300/90 md:max-w-md">
+                <div className="mt-3 grid gap-2 text-xs text-slate-300/90">
                   <div className="rounded bg-slate-800/40 px-2 py-1 ring-1 ring-slate-700/60">ID: CB-24-HMN</div>
-                  <div className="rounded bg-slate-800/40 px-2 py-1 ring-1 ring-slate-700/60">Last Active: {now}</div>
+                  <div className="rounded bg-slate-800/40 px-2 py-1 ring-1 ring-slate-700/60 flex flex-wrap gap-x-1">
+                    <span>Last Active:</span>
+                    <span className="whitespace-nowrap tabular-nums">{now || "\u00a0"}</span>
+                  </div>
                 </div>
               </div>
 
@@ -342,7 +345,7 @@ export default function HumanVerification() {
                 </svg>
               </div>
               {/* QR / barcode */}
-              <div className="hidden sm:flex flex-col items-center gap-2">
+              <div className="hidden shrink-0 sm:flex flex-col items-center gap-2">
                 <div className="rounded-md bg-white p-1 shadow-sm">
                   <RealisticQR seed={1337} />
                 </div>
@@ -375,33 +378,49 @@ export default function HumanVerification() {
       />
 
   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        {items.map((it, i) => (
-          <motion.a
-            key={it.title}
-            href={it.href}
-            initial={{ opacity: 0, y: 8 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.35, delay: i * 0.05 }}
-            className={`group relative rounded-xl border border-slate-800/70 bg-slate-900/30 backdrop-blur p-4 ring-1 ring-sky-400/20 hover:ring-sky-300/40 ${activeIdx === i ? "moving-border" : ""}`}
-          >
+        {items.map((it, i) => {
+          const motionProps = {
+            initial: { opacity: 0, y: 8 },
+            whileInView: { opacity: 1, y: 0 },
+            viewport: { once: true, amount: 0.2 },
+            transition: { duration: 0.35, delay: i * 0.05 },
+          };
+          const cardClass = `group relative block rounded-xl border border-slate-800/70 bg-slate-900/30 backdrop-blur p-4 ring-1 ring-sky-400/20 ${activeIdx === i ? "moving-border" : ""}`;
+          const body = (
             <div className="flex items-start gap-3 text-slate-200">
-              <div className="mt-0.5 text-sky-300/90"> <Icon name={it.icon} /> </div>
-              <div>
+              <div className="mt-0.5 shrink-0 text-sky-300/90"><Icon name={it.icon} /></div>
+              <div className="min-w-0">
                 <div className="text-white font-medium">{it.title}</div>
                 {it.subtitle && (
-                  <div className="text-slate-400 text-sm">{it.subtitle}</div>
+                  <div className={`text-sm ${it.href ? "text-sky-300 underline-offset-4 group-hover:underline" : "text-slate-400"}`}>
+                    {it.subtitle}
+                    {it.href && <span aria-hidden> →</span>}
+                  </div>
                 )}
               </div>
-              <span className="ml-auto inline-flex items-center gap-1 text-emerald-300/90 text-xs font-mono uppercase tracking-wider">
+              <span className="ml-auto inline-flex shrink-0 items-center gap-1 text-emerald-300/90 text-xs font-mono uppercase tracking-wider">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
                   <path d="M20 6L9 17l-5-5" />
                 </svg>
                 Verified
               </span>
             </div>
-          </motion.a>
-        ))}
+          );
+          return it.href ? (
+            <motion.a
+              key={it.title}
+              href={it.href}
+              {...motionProps}
+              className={`${cardClass} cursor-pointer transition-colors hover:bg-slate-800/50 hover:ring-sky-300/60 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sky-300`}
+            >
+              {body}
+            </motion.a>
+          ) : (
+            <motion.div key={it.title} {...motionProps} className={cardClass}>
+              {body}
+            </motion.div>
+          );
+        })}
       </div>
     </section>
   );

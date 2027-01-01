@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
+import { useInView } from "@/lib/useInView";
 
 type Track = {
   title: string;
@@ -14,6 +15,8 @@ type Track = {
 const IPOD_WIDTH_REM = 18; // base width
 const IPOD_WIDTH_SCALE = 1.1; // 10% bigger by default; adjust as needed
 const IPOD_WIDTH = `${IPOD_WIDTH_REM * IPOD_WIDTH_SCALE}rem`;
+
+const FOCUS_RING = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-300";
 
 const defaultTracks: Track[] = [
   {
@@ -50,6 +53,16 @@ export default function IPodNano({ id = "music", tracks = defaultTracks }: { id?
 
   const sourceTracks = csvTracks && csvTracks.length > 0 ? csvTracks : tracks;
   const active = sourceTracks[Math.max(0, Math.min(index, sourceTracks.length - 1))];
+
+  // Mount the Spotify embed once the section gets close, then keep it mounted
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const listRef = useRef<HTMLDivElement | null>(null);
+  const near = useInView(sectionRef, "400px");
+  const [showEmbed, setShowEmbed] = useState(false);
+  if (near && !showEmbed) setShowEmbed(true);
+  const embedSrc = active?.url ? embedSrcFromUrl(active.url) : null;
+  const [loadedSrc, setLoadedSrc] = useState<string | null>(null);
+  const embedLoaded = embedSrc !== null && loadedSrc === embedSrc;
 
   // Load tracks from public/The_Classics.csv
   useEffect(() => {
@@ -153,7 +166,7 @@ export default function IPodNano({ id = "music", tracks = defaultTracks }: { id?
   // No simulated progress; embed provides transport UI
 
   return (
-    <section id={id} className="relative mx-auto max-w-6xl px-6 py-16">
+    <section ref={sectionRef} id={id} className="relative mx-auto max-w-6xl px-6 py-16">
   <h2 className="text-2xl md:text-3xl font-semibold mb-6 text-white tracking-tight">The Classics</h2>
 
       {/* subtle top/bottom fade like PodcastShelf */}
@@ -167,7 +180,7 @@ export default function IPodNano({ id = "music", tracks = defaultTracks }: { id?
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.3 }}
           transition={{ duration: 0.4 }}
-          className="relative mx-auto h-[32rem] rounded-[2rem] bg-slate-900/50 ring-1 ring-sky-400/25 shadow-xl backdrop-blur overflow-hidden moving-border"
+          className="relative mx-auto rounded-[2rem] bg-slate-900/50 ring-1 ring-sky-400/25 shadow-xl backdrop-blur overflow-hidden moving-border"
           style={{ width: IPOD_WIDTH }}
         >
           {/* Screen with embedded Spotify */}
@@ -181,31 +194,44 @@ export default function IPodNano({ id = "music", tracks = defaultTracks }: { id?
                 backgroundSize: "16px 16px",
               }}
             />
-            {active?.url && (
+            {/* Current track, visible until the embed has loaded */}
+            {active && (
+              <div aria-hidden={embedLoaded} className="absolute inset-0 flex flex-col justify-center px-4">
+                <div className="text-[10px] uppercase tracking-widest text-slate-400">Selected track</div>
+                <div className="mt-1 font-medium leading-snug text-white line-clamp-2">{active.title}</div>
+                <div className="mt-1 text-sm text-sky-200/80 truncate">{active.artist.split(";").join(", ")}</div>
+              </div>
+            )}
+            {showEmbed && embedSrc && (
               <iframe
-                key={embedSrcFromUrl(active.url)}
-                className="absolute inset-0 w-full h-full"
+                key={embedSrc}
+                className={`absolute inset-0 w-full h-full transition-opacity duration-300 ${
+                  embedLoaded ? "opacity-100" : "opacity-0"
+                }`}
                 style={{ border: 0 }}
-                src={embedSrcFromUrl(active.url)}
+                src={embedSrc}
+                onLoad={() => setLoadedSrc(embedSrc)}
                 width="100%"
                 height="100%"
                 scrolling="no"
                 title="Spotify player"
                 allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
-                loading="lazy"
               />
             )}
           </div>
 
-          {/* Track list */}
-          <div className="mx-4 mt-2 mb-4 space-y-2 max-h-40 overflow-y-auto overflow-x-hidden pr-1">
+          {/* Track list: tall enough for three full rows */}
+          <div
+            ref={listRef}
+            className="mx-4 mb-4 space-y-2 h-[10.8125rem] overflow-y-auto overflow-x-hidden py-0.5 pl-0.5 pr-1"
+          >
             {sourceTracks.map((t, i) => (
               <button
                 key={`${t.title}-${i}`}
                 onClick={() => {
                   setIndex(i);
                 }}
-                className={`group w-full text-left px-3 py-2 rounded-lg ring-1 transition-all duration-200 ${
+                className={`group w-full text-left px-3 py-2 rounded-lg ring-1 transition-all duration-200 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-sky-300 ${
                   i === index
                     ? "bg-sky-400/10 ring-sky-400/40 text-white"
                     : "bg-slate-900/40 ring-slate-700/40 text-slate-200 hover:bg-slate-900/60"
@@ -237,7 +263,7 @@ export default function IPodNano({ id = "music", tracks = defaultTracks }: { id?
           </div>
 
           {/* Wheel area */}
-          <div className="absolute left-0 right-0 bottom-5 grid place-items-center">
+          <div className="mb-5 grid place-items-center">
             <div
               ref={wheelRef}
               onPointerDown={onPointerDown}
@@ -255,34 +281,43 @@ export default function IPodNano({ id = "music", tracks = defaultTracks }: { id?
 
               {/* click areas */}
               <button
+                type="button"
                 aria-label="Previous"
                 onClick={() => setIndex((i) => clampIndex(i - 1, sourceTracks.length))}
-                className="absolute left-1 top-1/2 -translate-y-1/2 h-10 w-10 rounded-full hover:bg-sky-400/10"
+                className={`absolute left-1 top-1/2 -translate-y-1/2 h-11 w-11 rounded-full hover:bg-sky-400/10 ${FOCUS_RING}`}
               />
               <button
+                type="button"
                 aria-label="Next"
                 onClick={() => setIndex((i) => clampIndex(i + 1, sourceTracks.length))}
-                className="absolute right-1 top-1/2 -translate-y-1/2 h-10 w-10 rounded-full hover:bg-sky-400/10"
-              />
-              <div
-                aria-label="Menu"
-                className="absolute top-1 left-1/2 -translate-x-1/2 h-10 w-10 rounded-full"
+                className={`absolute right-1 top-1/2 -translate-y-1/2 h-11 w-11 rounded-full hover:bg-sky-400/10 ${FOCUS_RING}`}
               />
               <button
-                aria-label="Open current track on Spotify"
+                type="button"
+                aria-label="Menu: back to first track"
+                onClick={() => {
+                  setIndex(0);
+                  listRef.current?.scrollTo({ top: 0 });
+                }}
+                className={`absolute top-1 left-1/2 -translate-x-1/2 h-11 w-16 rounded-full hover:bg-sky-400/10 ${FOCUS_RING}`}
+              />
+              <button
+                type="button"
+                aria-label="Play/Pause: open current track on Spotify"
                 onClick={() => {
                   if (active?.url) window.open(active.url, "_blank", "noopener,noreferrer");
                 }}
-                className="absolute bottom-1 left-1/2 -translate-x-1/2 h-10 w-10 rounded-full hover:bg-sky-400/10"
+                className={`absolute bottom-1 left-1/2 -translate-x-1/2 h-11 w-20 rounded-full hover:bg-sky-400/10 ${FOCUS_RING}`}
               />
 
               {/* center button */}
               <button
+                type="button"
                 aria-label="Open current track on Spotify"
                 onClick={() => {
                   if (active?.url) window.open(active.url, "_blank", "noopener,noreferrer");
                 }}
-                className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 h-16 w-16 rounded-full bg-slate-800/60 ring-1 ring-sky-300/30 hover:bg-slate-800/80"
+                className={`absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 h-16 w-16 rounded-full bg-slate-800/60 ring-1 ring-sky-300/30 hover:bg-slate-800/80 ${FOCUS_RING}`}
               />
             </div>
           </div>

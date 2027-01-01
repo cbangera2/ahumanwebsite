@@ -1,67 +1,32 @@
 "use client";
 import { motion } from "framer-motion";
+import { projects as defaultProjects, type Project } from "@/lib/content";
 
-export type Project = {
-  title: string;
-  href?: string;
-  technologies?: string[];
-  bullets?: string[];
-};
 
-const defaultProjects: Project[] = [
-  {
-    title: "Staylens: Local-First Hotel Search",
-    href: "https://github.com/cbangera2/staylenshotelsearch",
-    technologies: ["TypeScript", "React", "TanStack Start", "MapLibre", "Playwright"],
-    bullets: [
-      "Searches Hopper inventory and re-ranks hotels using review confidence, total price, and itinerary fit",
-      "Adds destination autocomplete, trip-place planning, detailed filters, and an interactive hotel map",
-    ],
-  },
-  {
-    title: "NovelCompass: Translated Novel Recommendations",
-    href: "https://github.com/cbangera2/NovelCompass",
-    technologies: ["Python", "FastAPI", "SQLite", "React", "TypeScript", "Vite"],
-    bullets: [
-      "Finds related translated novels through shared tags, reader recommendations, and curated lists",
-      "Supports catalog discovery, explainable novel-to-novel recommendations, and private Novel Updates profile import",
-    ],
-  },
-  {
-    title: "BudgetLens: Interactive Financial Dashboard",
-    href: "https://github.com/cbangera2/BudgetLens",
-    technologies: ["Next.js", "React", "TypeScript", "PostgreSQL", "Docker", "Prisma", "shadcn/ui"],
-    bullets: [
-      "Enabled users to gain financial insights by developing an interactive dashboard that visualized complex transactions",
-    ],
-  },
-  {
-    title: "CreditKarmaExtractor: Chrome Extension for Transaction Export",
-    href: "https://github.com/cbangera2/CreditKarmaExtractor",
-    technologies: ["JavaScript", "Chrome Extensions"],
-    bullets: [
-      "Streamlined personal financial tracking by automating the export of Credit Karma transactions into CSV files",
-    ],
-  },
-  {
-    title: "Compensation Calculator",
-    href: "https://github.com/cbangera2/compensation-calculator",
-    technologies: ["TypeScript", "React", "Vite", "Tailwind CSS"],
-    bullets: [
-      "Model and compare compensation packages over time with offers and assumptions (base, bonus, equity grants/vesting, raises, cost of living)",
-      "Project total compensation, visualize equity value, and compare scenarios side-by-side",
-      "All data is stored locally in your browser",
-    ],
-  },
-  {
-    title: "Personal Website",
-    href: "https://github.com/cbangera2/ahumanwebsite",
-    technologies: ["Next.js", "React Three Fiber (R3F)", "Tailwind CSS"],
-    bullets: [
-      "Conveyed the theme \"Human.\" — highlighting the partnership between human creativity and AI in building and storytelling",
-    ],
-  },
-];
+function ProjectLink({ href, label, title }: { href: string; label: string; title: string }) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={`${label}: ${title} (opens in new tab)`}
+      className="group/link inline-flex items-center gap-1.5 rounded py-1 text-sky-300/90 hover:text-sky-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/50"
+    >
+      {label}
+      <svg
+        className="h-4 w-4 transition-transform group-hover/link:translate-x-[2px] group-hover/link:-translate-y-[2px]"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        aria-hidden
+      >
+        <path d="M7 17L17 7" />
+        <path d="M9 7h8v8" />
+      </svg>
+    </a>
+  );
+}
 
 export default function Projects({ id = "projects", projects = defaultProjects }: { id?: string; projects?: Project[] }) {
 
@@ -95,18 +60,14 @@ export default function Projects({ id = "projects", projects = defaultProjects }
         aria-label="Projects"
       >
         {projects.map((p, idx) => (
-          <motion.a
+          <motion.div
             key={`${p.title}-${idx}`}
-            href={p.href}
-            target={p.href ? "_blank" : undefined}
-            rel={p.href ? "noopener noreferrer" : undefined}
-            className="group relative rounded-xl border border-slate-800/70 bg-slate-900/30 backdrop-blur px-4 py-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/50 flex flex-col"
+            className="group relative rounded-xl border border-slate-800/70 bg-slate-900/30 backdrop-blur px-4 py-5 flex flex-col"
             initial={{ opacity: 0, y: 12 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
             transition={{ duration: 0.35, delay: idx * 0.03 }}
             whileHover={{ y: -6 }}
-            aria-label={`${p.title}${p.href ? ", opens in new tab" : ""}`}
           >
 
 
@@ -151,24 +112,12 @@ export default function Projects({ id = "projects", projects = defaultProjects }
                 </ul>
               )}
 
-              {/* CTA hint */}
-              {p.href && (
-                <div className="mt-5 inline-flex items-center gap-2 text-sky-300/90 text-sm">
-                  <span>Open</span>
-                  <svg
-                    className="h-4 w-4 transition-transform group-hover:translate-x-[2px] group-hover:-translate-y-[2px]"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.5"
-                  >
-                    <path d="M7 17L17 7" />
-                    <path d="M9 7h8v8" />
-                  </svg>
-                </div>
-              )}
+              <div className="mt-5 flex gap-5 text-sm">
+                {p.live && <ProjectLink href={p.live} label="Try it" title={p.title} />}
+                <ProjectLink href={p.href} label="Code" title={p.title} />
+              </div>
             </div>
-          </motion.a>
+          </motion.div>
         ))}
       </div>
     </section>
