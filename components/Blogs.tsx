@@ -3,7 +3,7 @@ import { motion } from "framer-motion";
 
 export default function Blogs({ id = "blogs" }: { id?: string }) {
 	return (
-		<section id={id} className="relative mx-auto max-w-6xl px-6 py-20">
+		<section id={id} className="relative mx-auto max-w-6xl px-6 py-16">
 			{/* HUD grid backdrop */}
 			<div
 				aria-hidden
@@ -20,14 +20,13 @@ export default function Blogs({ id = "blogs" }: { id?: string }) {
 
 			<h2 className="text-2xl md:text-3xl font-semibold mb-6 text-white tracking-tight">Blog</h2>
 
-					<motion.div
+			<motion.div
 				initial={{ opacity: 0, y: 12 }}
 				whileInView={{ opacity: 1, y: 0 }}
 				viewport={{ once: true, amount: 0.25 }}
 				transition={{ duration: 0.4 }}
-						className="relative rounded-xl border border-slate-800/70 bg-slate-900/40 backdrop-blur p-6 md:p-8 overflow-hidden"
+				className="lit relative max-w-2xl rounded-xl border border-slate-800/70 bg-slate-900/40 backdrop-blur p-5 overflow-hidden"
 			>
-                
 				{/* corner brackets */}
 				<div className="pointer-events-none absolute inset-0">
 					<div className="absolute left-3 top-3 h-3 w-3 border-l border-t border-sky-300/40" />
@@ -43,25 +42,25 @@ export default function Blogs({ id = "blogs" }: { id?: string }) {
 							<span className="text-sky-200/90 font-mono uppercase tracking-widest text-[10px] px-2 py-1 rounded border border-sky-400/25 bg-sky-400/10">Status</span>
 							<span className="text-sky-100/90 text-xs">Top Secret / Coming Soon</span>
 						</div>
-						<h3 className="mt-3 text-white text-xl md:text-2xl font-semibold tracking-tight">Why “Human”?</h3>
+						<h3 className="mt-2 text-white text-lg md:text-xl font-semibold tracking-tight">Why “Human”?</h3>
 
 						{/* teaser with caret */}
-						<p className="mt-2 text-slate-300/90 leading-relaxed">
+						<p className="mt-1 text-slate-300/90 leading-relaxed">
 							AI is everywhere — but the point isn’t replacement. It’s partnership.
-							<span className="animate-caret ml-1">|</span>
+							<span className="animate-caret ml-1" aria-hidden>|</span>
 						</p>
 
 						{/* redaction bars */}
-						<div className="mt-4 space-y-2" aria-label="Redacted content">
-							<div className="h-4 rounded bg-slate-800/80" />
-							<div className="h-4 w-11/12 rounded bg-slate-800/80" />
-							<div className="h-4 w-2/3 rounded bg-slate-800/80" />
+						<div className="mt-3 space-y-1.5" aria-hidden>
+							<div className="h-2.5 rounded bg-slate-800/80" />
+							<div className="h-2.5 w-2/3 rounded bg-slate-800/80" />
 						</div>
 
 						{/* coming soon footer */}
-						<div className="mt-5 inline-flex items-center gap-2 text-sky-300/90 text-sm">
+						<div className="mt-3 inline-flex items-center gap-2 text-sky-300/90 text-sm">
 							<span>Decrypt scheduled</span>
 							<svg
+								aria-hidden
 								className="h-4 w-4 animate-spin-slow"
 								viewBox="0 0 24 24"
 								fill="none"

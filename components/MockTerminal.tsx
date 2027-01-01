@@ -1,5 +1,7 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { projects, timeline } from "@/lib/content";
+import { visited } from "@/lib/places";
 
 type Output = { type: "out" | "err"; text: string };
 
@@ -11,67 +13,8 @@ const CONTENT = {
       "The struggle itself toward the heights is enough to fill a man's heart. One must imagine Sisyphus happy.",
     author: "Albert Camus",
   },
-  timeline: [
-    {
-      title: "Applied Intuition",
-      subtitle: "Simulation / Autonomy",
-      description:
-        "Vehicle and Maritime simulation for autonomous systems. AI/ML local deployments.",
-    },
-    {
-      title: "Amazon",
-      subtitle: "AWS RoboMaker / AWS Simulation Technology / AWS HPC",
-      description: "Worked on large-scale simulation systems.",
-    },
-    { title: "Masters", subtitle: "University of Michigan", description: "M.S.E in Computer Science." },
-    {
-      title: "Research",
-      subtitle: "Honda Research Institute",
-      description: "Navigable plane detection for autonomous micro-mobility.",
-    },
-    {
-      title: "Research",
-      subtitle: "University of Michigan",
-      description: "Monte carlo percolation simulations under Robert M. Ziff.",
-    },
-    {
-      title: "Undergrad",
-      subtitle: "University of Michigan",
-      description: "B.S.E in Computer Science, Minor in Business and Multidisciplinary Design.",
-    },
-  ],
-  projects: [
-    {
-      title: "Staylens: Local-First Hotel Search",
-      technologies: "TypeScript, React, TanStack Start, MapLibre, Playwright",
-      href: "https://github.com/cbangera2/staylenshotelsearch",
-    },
-    {
-      title: "NovelCompass: Translated Novel Recommendations",
-      technologies: "Python, FastAPI, SQLite, React, TypeScript, Vite",
-      href: "https://github.com/cbangera2/NovelCompass",
-    },
-    {
-      title: "BudgetLens: Interactive Financial Dashboard",
-      technologies: "Next.js, React, TypeScript, PostgreSQL, Docker, Prisma, shadcn/ui",
-      href: "https://github.com/cbangera2/BudgetLens",
-    },
-    {
-      title: "CreditKarmaExtractor: Chrome Extension for Transaction Export",
-      technologies: "JavaScript, Chrome Extensions",
-      href: "https://github.com/cbangera2/CreditKarmaExtractor",
-    },
-    {
-      title: "Compensation Calculator",
-      technologies: "TypeScript, React, Vite, Tailwind CSS",
-      href: "https://github.com/cbangera2/compensation-calculator",
-    },
-    {
-      title: "Personal Website",
-      technologies: "Next.js, React Three Fiber (R3F), Tailwind CSS",
-      href: "https://github.com/cbangera2/ahumanwebsite",
-    },
-  ],
+  timeline,
+  projects: projects.map((p) => ({ ...p, technologies: p.technologies.join(", ") })),
   human: {
     name: "Chirag Bangera",
     id: "CB-24-HMN",
@@ -159,20 +102,7 @@ const CONTENT = {
     { title: "NeetCodeIO", href: "https://www.youtube.com/@NeetCodeIO" },
     { title: "KRAZAM", href: "https://www.youtube.com/@KRAZAM" },
   ],
-  places: [
-    "USA",
-    "Canada",
-    "United Kingdom",
-    "Spain",
-    "India",
-    "Japan",
-    "South Korea",
-    "Bahamas",
-    "Denmark",
-    "Ireland",
-    "Netherlands",
-    "Italy",
-  ],
+  places: visited.map((v) => v.name),
   music: {
     title: "The Classics",
     description: "24-track Spotify playlist featuring classical, contemporary piano, and instrumental music.",
@@ -221,7 +151,7 @@ function renderAll(): string {
   lines.push("");
   lines.push("== Projects ==");
   CONTENT.projects.forEach((p) => {
-    lines.push(`• ${p.title} — ${p.technologies} (${p.href})`);
+    lines.push(`• ${p.title} — ${p.technologies} (${p.live ?? p.href})`);
   });
   lines.push("");
   lines.push("== Human Verification ==");
@@ -280,7 +210,7 @@ function catFile(name: string): string | null {
         .join("\n");
     case "projects":
     case "projects.txt":
-      return CONTENT.projects.map((p) => `• ${p.title} — ${p.technologies} (${p.href})`).join("\n");
+      return CONTENT.projects.map((p) => `• ${p.title} — ${p.technologies} (${p.live ?? p.href})`).join("\n");
     case "human":
     case "human.txt":
       return `${CONTENT.human.name} • ID: ${CONTENT.human.id}\n${CONTENT.human.details}`;
@@ -383,10 +313,16 @@ export default function MockTerminal() {
     el.scrollTop = el.scrollHeight;
   }, [history.length]);
 
+  const hasMounted = useRef(false);
   useEffect(() => {
-    // focus input when (re)opening and not minimized
+    // Focus the input when it is reopened or resized, but not on page load:
+    // that would scroll visitors straight past the hero.
+    if (!hasMounted.current) {
+      hasMounted.current = true;
+      return;
+    }
     if (!closed && !minimized) {
-      requestAnimationFrame(() => inputRef.current?.focus());
+      requestAnimationFrame(() => inputRef.current?.focus({ preventScroll: true }));
     }
   }, [closed, minimized, maximized]);
 
@@ -736,7 +672,7 @@ export default function MockTerminal() {
           <div className="pointer-events-none absolute -inset-3 rounded-2xl bg-sky-400/15 blur-2xl -z-10" />
         )}
 
-        <div className={`rounded-xl border border-slate-800/70 bg-slate-900/60 backdrop-blur shadow-2xl overflow-hidden ${!minimized ? "moving-border" : ""}`}>
+        <div className={`rounded-xl border border-slate-800/70 bg-slate-900/60 backdrop-blur shadow-2xl overflow-hidden lit relative`}>
         {/* title bar */}
         <div
           className="flex items-center justify-between border-b border-slate-800/70 bg-slate-950/60 px-3 py-2 select-none"
@@ -794,7 +730,7 @@ export default function MockTerminal() {
             onClick={() => inputRef.current?.focus()}
           >
             {history.map((line, i) => (
-              <div key={i} className={line.type === "err" ? "text-red-300" : undefined}>
+              <div key={i} className={`whitespace-pre-wrap break-words ${line.type === "err" ? "text-red-300" : ""}`}>
                 {line.text}
               </div>
             ))}
